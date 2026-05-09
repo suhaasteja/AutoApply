@@ -1,0 +1,22 @@
+Suhaas Teja Vijjagiri
+Email: suhaastejav@gmail.com | Phone: (555) 123-4567 | LinkedIn: linkedin.com/in/suhaas
+
+SUMMARY
+Software engineer with 3+ years building AI-powered applications, web automation tools, and full-stack systems.
+
+SKILLS
+Python, JavaScript, TypeScript, React, Node.js, FastAPI, Django, PostgreSQL, Redis, Docker, AWS, Claude API, OpenAI API, browser automation, computer vision
+
+EXPERIENCE
+AI Engineer — ARA (Mediar AI)                                          2024–Present
+- Built preventive health agent that monitors user stress via screen activity
+- Implemented browser automation pipeline using CDP and computer use APIs
+- Developed multi-agent orchestration system for macOS desktop control
+
+Software Engineer — Freelance                                          2022–2024
+- Built 10+ production web applications for startups
+- Automated data pipelines saving 20+ hours/week per client
+
+EDUCATION
+B.S. Computer Science — University of California                       2022
+GPA: 3.8 | Relevant: AI/ML, Distributed Systems, HCI
