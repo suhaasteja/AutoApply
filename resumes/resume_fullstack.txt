@@ -1,0 +1,27 @@
+Suhaas Teja Vijjagiri
+suhaastejav@gmail.com | github.com/suhaas | linkedin.com/in/suhaas
+
+SUMMARY
+Full Stack Engineer with 3 years of experience building responsive web applications and scalable APIs. Strong in React, Node.js, and TypeScript with a focus on clean UI and fast delivery.
+
+EXPERIENCE
+
+Full Stack Engineer — Mediar AI (ARA)                        2023 – Present
+- Built AutoApply, a full-stack job application dashboard (Flask + vanilla JS)
+- Developed real-time SSE pipeline log in the browser for live job search feedback
+- Built ARA's settings UI in React with dark/light mode, keyboard shortcuts, routing
+- Maintained REST APIs serving 10k+ daily requests with <100ms p99 latency
+
+Full Stack Intern — Stealth Startup                          2022 – 2023
+- Built customer-facing dashboard in React + TypeScript with Recharts visualizations
+- Designed PostgreSQL schema and wrote migration scripts for 3 major feature releases
+- Implemented OAuth2 login flow with Google and GitHub
+
+SKILLS
+Frontend: React, TypeScript, JavaScript, HTML/CSS, Tailwind, Vite
+Backend: Node.js, Express, FastAPI, Django, REST, WebSockets, SSE
+Database: PostgreSQL, SQLite, Redis
+Tools: Git, Docker, Vercel, AWS S3
+
+EDUCATION
+B.S. Computer Science — University of Texas at Austin        2019 – 2023

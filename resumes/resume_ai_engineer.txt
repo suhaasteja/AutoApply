@@ -1,0 +1,28 @@
+Suhaas Teja Vijjagiri
+suhaastejav@gmail.com | github.com/suhaas | linkedin.com/in/suhaas
+
+SUMMARY
+AI Engineer with 3 years of experience building production LLM applications, autonomous agents, and Claude/GPT-powered pipelines. Specialized in prompt engineering, RAG systems, and integrating AI into real-world products.
+
+EXPERIENCE
+
+AI Engineer — Mediar AI (ARA)                                2023 – Present
+- Built ARA, an AI-powered personal assistant running on macOS using Claude API
+- Designed multi-agent orchestration system with tool use, memory, and routines
+- Integrated Claude Sonnet/Opus models with structured output and prompt caching
+- Reduced API costs 40% through prompt caching and context compression strategies
+- Built browser automation agent using CDP and browser-harness for web tasks
+
+AI Engineer Intern — Stealth Startup                         2022 – 2023
+- Built RAG pipeline over 50k documents using embeddings + vector search
+- Integrated OpenAI GPT-4 for document Q&A with citation tracking
+- Reduced hallucination rate 35% through retrieval re-ranking and prompt tuning
+
+SKILLS
+Languages: Python, TypeScript
+AI/ML: Claude API, OpenAI API, LangChain, RAG, prompt engineering, embeddings, fine-tuning
+Frameworks: FastAPI, LlamaIndex
+Infra: PostgreSQL, Redis, Docker, AWS
+
+EDUCATION
+B.S. Computer Science — University of Texas at Austin        2019 – 2023

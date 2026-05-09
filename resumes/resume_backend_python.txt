@@ -1,0 +1,28 @@
+Suhaas Teja Vijjagiri
+suhaastejav@gmail.com | github.com/suhaas | linkedin.com/in/suhaas
+
+SUMMARY
+Backend Python Engineer with 3 years of experience designing APIs, data pipelines, and scalable server-side systems. Expert in FastAPI, Django, and PostgreSQL. Strong focus on performance, reliability, and clean architecture.
+
+EXPERIENCE
+
+Backend Engineer — Mediar AI (ARA)                           2023 – Present
+- Designed and maintained Flask + SQLite backend for AutoApply job tracking system
+- Built async job scraping pipeline processing 500+ LinkedIn listings per hour
+- Wrote high-performance FastAPI microservices with Pydantic validation and OpenAPI docs
+- Managed PostgreSQL schemas, query optimization, and Redis caching layer
+- Deployed services on AWS EC2 + RDS with zero-downtime blue/green deploys
+
+Backend Intern — Stealth Startup                             2022 – 2023
+- Built Django REST Framework API serving mobile and web clients
+- Reduced DB query time 60% through index optimization and query rewriting
+- Wrote Celery workers for async email, notification, and report generation tasks
+
+SKILLS
+Languages: Python (expert), SQL, Bash
+Frameworks: FastAPI, Django, Flask, SQLAlchemy, Pydantic, Celery
+Databases: PostgreSQL, SQLite, Redis, MySQL
+DevOps: Docker, Docker Compose, AWS (EC2, RDS, S3), GitHub Actions CI/CD
+
+EDUCATION
+B.S. Computer Science — University of Texas at Austin        2019 – 2023

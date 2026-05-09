@@ -19,6 +19,8 @@ from pathlib import Path
 # Ensure we can import siblings
 sys.path.insert(0, str(Path(__file__).parent))
 
+import config  # noqa: F401 — loads .env before ANTHROPIC_API_KEY checks
+
 
 def banner():
     from rich.console import Console
@@ -43,7 +45,7 @@ def check_api_key():
         from rich.console import Console
         Console().print(
             "[red]❌ ANTHROPIC_API_KEY not set.\n"
-            "   Run: export ANTHROPIC_API_KEY=your_key_here[/red]"
+            "   Add ANTHROPIC_API_KEY to .env (see .env.example) or export it.[/red]"
         )
         sys.exit(1)
 

@@ -1,8 +1,12 @@
 import os
 import pathlib
 
-# Paths
+from dotenv import load_dotenv
+
 BASE_DIR = pathlib.Path(__file__).parent
+load_dotenv(BASE_DIR / ".env", override=True)
+
+# Paths
 DB_PATH = BASE_DIR / "autoapply.db"
 RESUME_PATH = BASE_DIR / "resume.pdf"
 

@@ -41,7 +41,7 @@ def main():
         key = os.environ.get("ANTHROPIC_API_KEY", "")
         all_ok &= check("Anthropic SDK", True)
         all_ok &= check("ANTHROPIC_API_KEY set", bool(key),
-                        "export ANTHROPIC_API_KEY=your_key_here")
+                        "copy .env.example to .env and set ANTHROPIC_API_KEY, or export it")
     except ImportError:
         all_ok &= check("Anthropic SDK", False, "pip install anthropic")
 

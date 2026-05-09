@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoApply — AI Job Agent</title>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --card: #1a1a26;
+    --border: #2a2a3a;
+    --accent: #6366f1;
+    --accent2: #8b5cf6;
+    --green: #10b981;
+    --yellow: #f59e0b;
+    --red: #ef4444;
+    --blue: #3b82f6;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; min-height: 100vh; }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #0a0a0f 0%, #12121a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100; backdrop-filter: blur(20px);
+  }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon { width: 36px; height: 36px; background: linear-gradient(135deg, var(--accent), var(--accent2)); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .logo-text { font-size: 20px; font-weight: 700; }
+  .logo-sub { font-size: 11px; color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; }
+  .header-right { display: flex; gap: 12px; align-items: center; }
+  .badge { background: rgba(99,102,241,0.15); color: var(--accent); border: 1px solid rgba(99,102,241,0.3); padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+
+  /* Main layout */
+  main { max-width: 1200px; margin: 0 auto; padding: 32px 24px; }
+
+  /* Stats row */
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
+  .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 24px; transition: border-color 0.2s; }
+  .stat-card:hover { border-color: var(--accent); }
+  .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+  .stat-value { font-size: 32px; font-weight: 700; line-height: 1; }
+  .stat-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .stat-green { color: var(--green); }
+  .stat-blue { color: var(--blue); }
+  .stat-purple { color: var(--accent); }
+  .stat-yellow { color: var(--yellow); }
+
+  /* Two-col layout */
+  .grid-2 { display: grid; grid-template-columns: 1fr 380px; gap: 24px; }
+
+  /* Section card */
+  .section { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .section-header { padding: 18px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .section-title { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .section-body { padding: 20px 24px; }
+
+  /* Run panel */
+  .run-panel { display: flex; flex-direction: column; gap: 16px; }
+  .input-group { display: flex; flex-direction: column; gap: 6px; }
+  label { font-size: 13px; color: var(--muted); }
+  input[type=text] {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    color: var(--text); padding: 10px 14px; font-size: 14px; outline: none; width: 100%;
+    transition: border-color 0.2s;
+  }
+  input[type=text]:focus { border-color: var(--accent); }
+  .toggle-row { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  .toggle { position: relative; width: 40px; height: 22px; cursor: pointer; }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; inset: 0; background: var(--border); border-radius: 22px; transition: 0.2s; }
+  .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: 0.2s; }
+  input:checked + .slider { background: var(--accent); }
+  input:checked + .slider:before { transform: translateX(18px); }
+
+  .btn-run {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white; border: none; border-radius: 10px; padding: 14px;
+    font-size: 15px; font-weight: 600; cursor: pointer; width: 100%;
+    transition: opacity 0.2s, transform 0.1s; display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-run:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-run:active { transform: translateY(0); }
+  .btn-run:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .btn-secondary {
+    background: var(--surface); color: var(--text); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 16px; font-size: 13px; cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--accent); }
+
+  /* Log feed */
+  .log-feed { display: flex; flex-direction: column; gap: 8px; max-height: 320px; overflow-y: auto; }
+  .log-entry { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; padding: 8px 12px; border-radius: 8px; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  .log-step { background: rgba(99,102,241,0.1); border: 1px solid rgba(99,102,241,0.2); }
+  .log-success { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.2); }
+  .log-warning { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.2); }
+  .log-error { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.2); }
+  .log-info { background: rgba(59,130,246,0.08); border: 1px solid rgba(59,130,246,0.15); }
+  .log-empty { color: var(--muted); font-size: 13px; text-align: center; padding: 24px 0; }
+
+  /* Applications table */
+  .app-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .app-table th { text-align: left; padding: 10px 12px; color: var(--muted); font-weight: 500; border-bottom: 1px solid var(--border); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .app-table td { padding: 12px; border-bottom: 1px solid var(--border); }
+  .app-table tr:last-child td { border-bottom: none; }
+  .app-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .company-name { font-weight: 600; }
+  .job-title { color: var(--muted); font-size: 12px; }
+
+  /* Score pill */
+  .score { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 24px; border-radius: 12px; font-size: 12px; font-weight: 700; }
+  .score-high { background: rgba(16,185,129,0.15); color: var(--green); }
+  .score-mid { background: rgba(245,158,11,0.15); color: var(--yellow); }
+  .score-low { background: rgba(239,68,68,0.15); color: var(--red); }
+
+  /* Status badge */
+  .status { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; cursor: pointer; }
+  .status-applied { background: rgba(59,130,246,0.15); color: var(--blue); }
+  .status-interview { background: rgba(245,158,11,0.15); color: var(--yellow); }
+  .status-offer { background: rgba(16,185,129,0.15); color: var(--green); }
+  .status-rejected { background: rgba(239,68,68,0.1); color: var(--red); }
+
+  /* Scored jobs panel */
+  .scored-job { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .scored-job:last-child { border-bottom: none; }
+  .scored-job-info { flex: 1; }
+  .scored-job-title { font-size: 14px; font-weight: 500; }
+  .scored-job-company { font-size: 12px; color: var(--muted); }
+  .scored-job-reasons { font-size: 11px; color: var(--green); margin-top: 4px; }
+  .resume-match-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--border); gap: 12px; }
+  .resume-match-row:last-child { border-bottom: none; }
+  .resume-match-job { flex: 1; }
+  .resume-match-job-title { font-size: 13px; font-weight: 500; }
+  .resume-match-job-company { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .resume-match-file { text-align: right; }
+  .resume-chip { display: inline-block; background: rgba(99,102,241,0.15); border: 1px solid rgba(99,102,241,0.3); color: #818cf8; border-radius: 6px; padding: 3px 8px; font-size: 11px; font-weight: 500; white-space: nowrap; }
+  .resume-match-reason { font-size: 10px; color: var(--muted); margin-top: 4px; max-width: 180px; text-align: right; }
+  .easy-apply-tag { font-size: 10px; background: rgba(99,102,241,0.15); color: var(--accent); padding: 2px 7px; border-radius: 8px; margin-left: 6px; }
+
+  /* Score bar */
+  .score-bar-wrap { display: flex; align-items: center; gap: 8px; }
+  .score-bar { width: 60px; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .score-bar-fill { height: 100%; border-radius: 2px; transition: width 0.5s ease; }
+  .score-num { font-size: 13px; font-weight: 700; min-width: 28px; text-align: right; }
+
+  /* Progress steps */
+  .steps { display: flex; gap: 0; margin-bottom: 20px; }
+  .step { flex: 1; display: flex; flex-direction: column; align-items: center; position: relative; }
+  .step:not(:last-child):after { content: ''; position: absolute; top: 12px; left: 50%; width: 100%; height: 2px; background: var(--border); z-index: 0; }
+  .step-dot { width: 24px; height: 24px; border-radius: 50%; background: var(--border); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; position: relative; z-index: 1; transition: all 0.3s; }
+  .step-dot.active { background: var(--accent); box-shadow: 0 0 12px rgba(99,102,241,0.4); }
+  .step-dot.done { background: var(--green); }
+  .step-label { font-size: 10px; color: var(--muted); margin-top: 6px; text-align: center; }
+
+  /* Spinner */
+  .spinner { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.2); border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .empty-state { text-align: center; padding: 48px 24px; color: var(--muted); }
+  .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; }
+
+  .chip { display: inline-block; background: rgba(99,102,241,0.12); color: var(--accent); border: 1px solid rgba(99,102,241,0.2); padding: 2px 8px; border-radius: 6px; font-size: 11px; margin: 2px; }
+
+  @media (max-width: 900px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">✦</div>
+    <div>
+      <div class="logo-text">AutoApply</div>
+      <div class="logo-sub">Powered by ARA</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="badge">⚡ AI Agent</span>
+    <button class="btn-secondary" onclick="seedDemo()">Load Demo Data</button>
+  </div>
+</header>
+
+<main>
+  <!-- Stats -->
+  <div class="stats-grid" id="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Total Applied</div>
+      <div class="stat-value stat-purple" id="s-total">0</div>
+      <div class="stat-sub">all time</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Today</div>
+      <div class="stat-value stat-blue" id="s-today">0</div>
+      <div class="stat-sub">applications sent</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Interviews</div>
+      <div class="stat-value stat-yellow" id="s-interviews">0</div>
+      <div class="stat-sub" id="s-rate">0% response rate</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Avg AI Score</div>
+      <div class="stat-value stat-green" id="s-score">—</div>
+      <div class="stat-sub">match quality</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <!-- Left: Applications -->
+    <div style="display:flex;flex-direction:column;gap:24px;">
+
+      <!-- Applications table -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">📋 Applications</div>
+          <button class="btn-secondary" onclick="loadApps()" style="padding:6px 12px;font-size:12px;">Refresh</button>
+        </div>
+        <div class="section-body" style="padding:0;">
+          <div id="apps-container">
+            <div class="empty-state">
+              <div class="icon">🚀</div>
+              <p>No applications yet.<br>Run the pipeline or click "Load Demo Data".</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scored jobs (shown after pipeline runs) -->
+      <div class="section" id="scored-section" style="display:none;">
+        <div class="section-header">
+          <div class="section-title">🤖 AI Match Scores</div>
+        </div>
+        <div class="section-body" id="scored-jobs"></div>
+      </div>
+
+      <!-- Resume matches (shown after resume selection step) -->
+      <div class="section" id="resume-match-section" style="display:none;">
+        <div class="section-header">
+          <div class="section-title">📂 Resume Matched Per Job</div>
+          <div id="resume-available-count" style="font-size:11px;color:var(--muted);"></div>
+        </div>
+        <div class="section-body" id="resume-match-jobs"></div>
+      </div>
+    </div>
+
+    <!-- Right: Control panel -->
+    <div style="display:flex;flex-direction:column;gap:24px;">
+
+      <!-- Run pipeline -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">🎯 Run Pipeline</div>
+        </div>
+        <div class="section-body">
+          <div class="run-panel">
+
+            <!-- Progress steps -->
+            <div class="steps">
+              <div class="step"><div class="step-dot" id="step-1">1</div><div class="step-label">Resume</div></div>
+              <div class="step"><div class="step-dot" id="step-2">2</div><div class="step-label">Search</div></div>
+              <div class="step"><div class="step-dot" id="step-3">3</div><div class="step-label">Score</div></div>
+              <div class="step"><div class="step-dot" id="step-4">4</div><div class="step-label">Apply</div></div>
+            </div>
+
+            <div class="input-group">
+              <label>Job Search Query</label>
+              <input type="text" id="query-input" value="AI engineer Python" placeholder="e.g. ML engineer San Francisco">
+            </div>
+
+            <div class="toggle-row">
+              <label class="toggle">
+                <input type="checkbox" id="dry-run-toggle" checked>
+                <span class="slider"></span>
+              </label>
+              <span>Dry run (don't actually submit)</span>
+            </div>
+
+            <button class="btn-run" id="run-btn" onclick="runPipeline()">
+              <span id="run-btn-icon">▶</span>
+              <span id="run-btn-text">Run AutoApply</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live log -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">📡 Live Log</div>
+          <button class="btn-secondary" onclick="clearLog()" style="padding:4px 10px;font-size:11px;">Clear</button>
+        </div>
+        <div class="section-body" style="padding:12px;">
+          <div class="log-feed" id="log-feed">
+            <div class="log-empty">Waiting for pipeline...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resume card (shown after parse) -->
+      <div class="section" id="resume-card" style="display:none;">
+        <div class="section-header">
+          <div class="section-title">👤 Candidate</div>
+        </div>
+        <div class="section-body" id="resume-body"></div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<script>
+// ── Data loading ─────────────────────────────────────────────────────────────
+
+async function loadStats() {
+  const r = await fetch('/api/stats');
+  const s = await r.json();
+  document.getElementById('s-total').textContent = s.total;
+  document.getElementById('s-today').textContent = s.today;
+  document.getElementById('s-interviews').textContent = s.interviews;
+  document.getElementById('s-rate').textContent = s.response_rate + '% response rate';
+  document.getElementById('s-score').textContent = s.avg_score > 0 ? s.avg_score : '—';
+}
+
+async function loadApps() {
+  const r = await fetch('/api/applications');
+  const apps = await r.json();
+  const el = document.getElementById('apps-container');
+
+  if (!apps.length) {
+    el.innerHTML = `<div class="empty-state"><div class="icon">🚀</div><p>No applications yet.<br>Run the pipeline or click "Load Demo Data".</p></div>`;
+    return;
+  }
+
+  const statusColors = { applied: 'applied', interview: 'interview', offer: 'offer', rejected: 'rejected', ghosted: 'rejected' };
+
+  el.innerHTML = `<table class="app-table">
+    <thead><tr>
+      <th>Company</th><th>Score</th><th>Date</th><th>Status</th>
+    </tr></thead>
+    <tbody>${apps.map(a => {
+      const scoreClass = a.ai_score >= 85 ? 'score-high' : a.ai_score >= 70 ? 'score-mid' : 'score-low';
+      const sc = statusColors[a.status] || 'applied';
+      const date = a.applied_at ? a.applied_at.slice(5,10) : '—';
+      return `<tr>
+        <td>
+          <div class="company-name">${a.company || '—'}</div>
+          <div class="job-title">${a.job_title || ''}</div>
+        </td>
+        <td><span class="score ${scoreClass}">${a.ai_score || '?'}</span></td>
+        <td style="color:var(--muted);font-size:12px;">${date}</td>
+        <td>
+          <select class="status status-${sc}" onchange="updateStatus(${a.id}, this.value)" style="background:transparent;border:none;cursor:pointer;font-size:11px;font-weight:600;color:inherit;outline:none;">
+            <option value="applied" ${a.status==='applied'?'selected':''}>Applied</option>
+            <option value="interview" ${a.status==='interview'?'selected':''}>Interview</option>
+            <option value="offer" ${a.status==='offer'?'selected':''}>Offer 🎉</option>
+            <option value="rejected" ${a.status==='rejected'?'selected':''}>Rejected</option>
+          </select>
+        </td>
+      </tr>`;
+    }).join('')}</tbody>
+  </table>`;
+}
+
+async function updateStatus(id, status) {
+  await fetch('/api/update-status', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({id, status}) });
+  loadStats();
+}
+
+async function seedDemo() {
+  await fetch('/api/seed-demo', { method: 'POST' });
+  await loadStats();
+  await loadApps();
+  addLog('info', '🌱 Demo data loaded — 7 applications seeded');
+}
+
+// ── Pipeline ─────────────────────────────────────────────────────────────────
+
+function setStep(n, state) {
+  for (let i = 1; i <= 4; i++) {
+    const el = document.getElementById(`step-${i}`);
+    el.classList.remove('active','done');
+    if (i < n) el.classList.add('done');
+    else if (i === n) el.classList.add(state === 'done' ? 'done' : 'active');
+  }
+}
+
+function resetSteps() {
+  for (let i = 1; i <= 4; i++) {
+    const el = document.getElementById(`step-${i}`);
+    el.classList.remove('active','done');
+  }
+}
+
+async function runPipeline() {
+  const btn = document.getElementById('run-btn');
+  const icon = document.getElementById('run-btn-icon');
+  const txt = document.getElementById('run-btn-text');
+  const query = document.getElementById('query-input').value || 'AI engineer Python';
+  const dryRun = document.getElementById('dry-run-toggle').checked;
+
+  btn.disabled = true;
+  icon.innerHTML = '<div class="spinner"></div>';
+  txt.textContent = 'Running...';
+  resetSteps();
+  document.getElementById('log-feed').innerHTML = '';
+  document.getElementById('scored-section').style.display = 'none';
+  document.getElementById('resume-card').style.display = 'none';
+
+  const res = await fetch('/api/run', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query, dry_run: dryRun })
+  });
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split('\n');
+    buffer = lines.pop();
+    for (const line of lines) {
+      if (line.startsWith('data: ')) {
+        try {
+          handleEvent(JSON.parse(line.slice(6)));
+        } catch(e) {}
+      }
+    }
+  }
+
+  btn.disabled = false;
+  icon.textContent = '▶';
+  txt.textContent = 'Run AutoApply';
+  loadStats();
+  loadApps();
+}
+
+function handleEvent(ev) {
+  switch (ev.type) {
+    case 'step':
+      const stepN = ev.step;
+      setStep(stepN, 'active');
+      addLog('step', ev.msg);
+      break;
+
+    case 'resume':
+      setStep(1, 'done');
+      addLog('success', ev.msg);
+      showResumeCard(ev);
+      break;
+
+    case 'jobs_found':
+      setStep(2, 'done');
+      addLog('success', ev.msg);
+      break;
+
+    case 'warning':
+      addLog('warning', ev.msg);
+      break;
+
+    case 'scored':
+      setStep(3, 'done');
+      addLog('success', ev.msg);
+      showScoredJobs(ev.jobs);
+      break;
+
+    case 'resume_matched':
+      addLog('success', ev.msg);
+      showResumeMatches(ev.matches, ev.available);
+      break;
+
+    case 'applying':
+      addLog('info', ev.msg);
+      break;
+
+    case 'applied':
+      addLog('success', ev.msg);
+      break;
+
+    case 'done':
+      setStep(4, 'done');
+      addLog('success', ev.msg);
+      break;
+
+    case 'error':
+      addLog('error', '❌ ' + ev.msg);
+      break;
+  }
+}
+
+function addLog(type, msg) {
+  const feed = document.getElementById('log-feed');
+  const empty = feed.querySelector('.log-empty');
+  if (empty) empty.remove();
+
+  const el = document.createElement('div');
+  el.className = `log-entry log-${type}`;
+  el.innerHTML = `<span>${msg}</span>`;
+  feed.appendChild(el);
+  feed.scrollTop = feed.scrollHeight;
+}
+
+function clearLog() {
+  document.getElementById('log-feed').innerHTML = '<div class="log-empty">Waiting for pipeline...</div>';
+  resetSteps();
+  document.getElementById('scored-section').style.display = 'none';
+  document.getElementById('resume-match-section').style.display = 'none';
+  document.getElementById('resume-card').style.display = 'none';
+}
+
+function showResumeMatches(matches, available) {
+  const section = document.getElementById('resume-match-section');
+  const container = document.getElementById('resume-match-jobs');
+  const countEl = document.getElementById('resume-available-count');
+  section.style.display = 'block';
+  if (available && available.length) {
+    countEl.textContent = `${available.length} resumes in folder`;
+  }
+  container.innerHTML = (matches || []).map(m => `
+    <div class="resume-match-row">
+      <div class="resume-match-job">
+        <div class="resume-match-job-title">${m.title || ''}</div>
+        <div class="resume-match-job-company">${m.company || ''}</div>
+      </div>
+      <div class="resume-match-file">
+        <div class="resume-chip">📄 ${m.resume || '—'}</div>
+        ${m.reason ? `<div class="resume-match-reason">${m.reason}</div>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function showResumeCard(data) {
+  const card = document.getElementById('resume-card');
+  const body = document.getElementById('resume-body');
+  card.style.display = 'block';
+  const skills = (data.skills || []).map(s => `<span class="chip">${s}</span>`).join('');
+  body.innerHTML = `
+    <div style="font-size:16px;font-weight:700;margin-bottom:4px;">${data.name || ''}</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">${data.email || ''}</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Skills</div>
+    <div>${skills}</div>
+  `;
+}
+
+function showScoredJobs(jobs) {
+  const section = document.getElementById('scored-section');
+  const container = document.getElementById('scored-jobs');
+  section.style.display = 'block';
+
+  container.innerHTML = jobs.slice(0,6).map(j => {
+    const score = j.score || 0;
+    const barColor = score >= 80 ? 'var(--green)' : score >= 65 ? 'var(--yellow)' : 'var(--red)';
+    const scoreClass = score >= 80 ? 'stat-green' : score >= 65 ? 'stat-yellow' : 'stat-red';
+    const ea = j.easy_apply ? '<span class="easy-apply-tag">⚡ Easy Apply</span>' : '';
+    const reasons = (j.match_reasons || []).slice(0,1).join(', ');
+    return `
+      <div class="scored-job">
+        <div class="scored-job-info">
+          <div class="scored-job-title">${j.title || ''}${ea}</div>
+          <div class="scored-job-company">${j.company || ''}</div>
+          ${reasons ? `<div class="scored-job-reasons">✓ ${reasons}</div>` : ''}
+        </div>
+        <div class="score-bar-wrap">
+          <div class="score-bar"><div class="score-bar-fill" style="width:${score}%;background:${barColor};"></div></div>
+          <div class="score-num ${scoreClass}">${score}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ── Init ─────────────────────────────────────────────────────────────────────
+loadStats();
+loadApps();
+setInterval(() => { loadStats(); loadApps(); }, 10000);
+</script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 # Usage: bash demo.sh [--dry-run]
 #
 # Before running:
-# 1. export ANTHROPIC_API_KEY=your_key_here
+# 1. cp .env.example .env && edit .env (or export ANTHROPIC_API_KEY=...)
 # 2. Make sure Chrome is open and you're logged into LinkedIn
 
 set -e
@@ -32,7 +32,7 @@ echo ""
 # Check API key
 if [ -z "$ANTHROPIC_API_KEY" ]; then
     echo "❌ ANTHROPIC_API_KEY not set"
-    echo "   Run: export ANTHROPIC_API_KEY=your_key_here"
+    echo "   cp .env.example .env and set ANTHROPIC_API_KEY, or export it"
     exit 1
 fi
 

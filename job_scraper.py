@@ -12,8 +12,7 @@ def run_browser(script: str) -> str:
     """Execute a browser-harness Python script and return stdout."""
     from config import BROWSER_HARNESS_CMD
     result = subprocess.run(
-        BROWSER_HARNESS_CMD,
-        input=script,
+        [BROWSER_HARNESS_CMD, "-c", script],
         capture_output=True,
         text=True,
         timeout=60
@@ -64,7 +63,10 @@ jobs_raw = js('''
 print(jobs_raw)
 """
 
-    raw = run_browser(script)
+    try:
+        raw = run_browser(script)
+    except Exception:
+        return []
 
     # Find JSON in output
     for line in raw.split("\n"):

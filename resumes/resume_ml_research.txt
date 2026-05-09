@@ -1,0 +1,29 @@
+Suhaas Teja Vijjagiri
+suhaastejav@gmail.com | github.com/suhaas | linkedin.com/in/suhaas
+
+SUMMARY
+ML Engineer with research background in deep learning, NLP, and computer vision. Experience taking models from research to production. Published work in transformer fine-tuning and multimodal systems.
+
+EXPERIENCE
+
+ML Engineer — Mediar AI (ARA)                                2023 – Present
+- Fine-tuned Claude and open-source LLMs for domain-specific classification tasks
+- Built embedding pipelines for semantic search over 100k+ document corpus
+- Designed evaluation harnesses to measure model accuracy, hallucination, and latency
+- Experimented with LoRA/QLoRA fine-tuning on Mistral and LLaMA-2 models
+
+ML Research Intern — UT Austin NLP Lab                       2022 – 2023
+- Researched cross-lingual transfer learning for low-resource languages
+- Implemented BERT-based NER model achieving 91% F1 on benchmark dataset
+- Co-authored workshop paper on multilingual prompt tuning (ACL 2023)
+
+SKILLS
+Languages: Python, CUDA (basic)
+ML Frameworks: PyTorch, HuggingFace Transformers, scikit-learn, JAX (familiar)
+Techniques: fine-tuning, LoRA, RAG, embeddings, attention mechanisms, evaluation
+Tools: Weights & Biases, DVC, Jupyter, SLURM (HPC clusters)
+Math: linear algebra, probability, optimization, information theory
+
+EDUCATION
+B.S. Computer Science — University of Texas at Austin        2019 – 2023
+Minor: Mathematics
